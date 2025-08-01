@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f0f0f3;
+      --text: #000;
+      --btn: #fff;
+      --btn-shadow: #ccc;
+      --accent: #007aff;
+    }
+
+    body.dark {
+      --bg: #1e1e1e;
+      --text: #f5f5f5;
+      --btn: #2c2c2c;
+      --btn-shadow: #000;
+      --accent: #0a84ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg);
+      border-radius: 25px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      padding: 20px;
+    }
+
+    .display {
+      background: var(--btn);
+      border-radius: 15px;
+      padding: 20px;
+      font-size: 1.8rem;
+      text-align: right;
+      word-wrap: break-word;
+      min-height: 60px;
+      margin-bottom: 10px;
+      box-shadow: inset 0 0 8px var(--btn-shadow);
+      transition: all 0.3s;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 20px;
+      border: none;
+      border-radius: 15px;
+      background: var(--btn);
+      box-shadow: 0 4px 6px var(--btn-shadow);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.95);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    button.operator { background: var(--accent); color: #fff; }
+    button.equal { background: #34c759; color: white; }
+    button.clear { background: #ff3b30; color: white; }
+    button.func { background: #d1d1d6; }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .history {
+      max-height: 100px;
+      overflow-y: auto;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      padding: 10px;
+      background: var(--btn);
+      border-radius: 10px;
+      box-shadow: inset 0 0 5px var(--btn-shadow);
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="top-row">
+      <div><strong>Smart Calculator</strong></div>
+      <div class="theme-toggle" onclick="toggleTheme()">🌓 Theme</div>
+    </div>
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button class="clear" onclick="clearAll()">C</button>
+      <button class="func" onclick="toggleSign()">±</button>
+      <button class="func" onclick="applyFunc('sqrt')">√</button>
+      <button class="operator" onclick="press('/')">÷</button>
+
+      <button onclick="press('7')">7</button>
+      <button onclick="press('8')">8</button>
+      <button onclick="press('9')">9</button>
+      <button class="operator" onclick="press('*')">×</button>
+
+      <button onclick="press('4')">4</button>
+      <button onclick="press('5')">5</button>
+      <button onclick="press('6')">6</button>
+      <button class="operator" onclick="press('-')">−</button>
+
+      <button onclick="press('1')">1</button>
+      <button onclick="press('2')">2</button>
+      <button onclick="press('3')">3</button>
+      <button class="operator" onclick="press('+')">+</button>
+
+      <button onclick="press('0')" style="grid-column: span 2;">0</button>
+      <button onclick="press('.')">.</button>
+      <button class="equal" onclick="calculate()">=</button>
+
+      <button class="func" onclick="press('Math.PI')">π</button>
+      <button class="func" onclick="press('Math.E')">e</button>
+      <button class="func" onclick="applyFunc('square')">x²</button>
+      <button class="func" onclick="applyFunc('inv')">1/x</button>
+
+      <button class="func" onclick="applyFunc('sin')">sin</button>
+      <button class="func" onclick="applyFunc('cos')">cos</button>
+      <button class="func" onclick="applyFunc('tan')">tan</button>
+      <button class="func" onclick="applyFunc('log')">log</button>
+    </div>
+    <div class="history" id="history"></div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const history = document.getElementById("history");
+    let current = "0";
+
+    function press(value) {
+      if (current === "0" || current === "Error") current = "";
+      current += value;
+      updateDisplay();
+    }
+
+    function updateDisplay() {
+      display.textContent = current;
+    }
+
+    function calculate() {
+      try {
+        let result = eval(current);
+        history.innerHTML = `<div>${current} = ${result}</div>` + history.innerHTML;
+        localStorage.setItem("calc-history", history.innerHTML);
+        current = result.toString();
+        updateDisplay();
+      } catch {
+        current = "Error";
+        updateDisplay();
+      }
+    }
+
+    function clearAll() {
+      current = "0";
+      updateDisplay();
+    }
+
+    function toggleSign() {
+      try {
+        current = (eval(current) * -1).toString();
+        updateDisplay();
+      } catch {
+        current = "Error";
+        updateDisplay();
+      }
+    }
+
+    function applyFunc(func) {
+      try {
+        let val = eval(current);
+        let result;
+        switch (func) {
+          case 'sqrt': result = Math.sqrt(val); break;
+          case 'square': result = Math.pow(val, 2); break;
+          case 'inv': result = 1 / val; break;
+          case 'sin': result = Math.sin(val); break;
+          case 'cos': result = Math.cos(val); break;
+          case 'tan': result = Math.tan(val); break;
+          case 'log': result = Math.log10(val); break;
+        }
+        history.innerHTML = `<div>${func}(${val}) = ${result}</div>` + history.innerHTML;
+        localStorage.setItem("calc-history", history.innerHTML);
+        current = result.toString();
+        updateDisplay();
+      } catch {
+        current = "Error";
+        updateDisplay();
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("calc-theme", document.body.classList.contains("dark") ? "dark" : "light");
+    }
+
+    // Load theme & history on startup
+    window.onload = () => {
+      const saved = localStorage.getItem("calc-history");
+      if (saved) history.innerHTML = saved;
+      if (localStorage.getItem("calc-theme") === "dark") {
+        document.body.classList.add("dark");
+      }
+    };
+
+    // Keyboard input
+    document.addEventListener("keydown", (e) => {
+      if (e.key.match(/[0-9+\-*/().]/)) {
+        press(e.key);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        calculate();
+      } else if (e.key === "Backspace") {
+        current = current.slice(0, -1);
+        updateDisplay();
+      } else if (e.key.toLowerCase() === "c") {
+        clearAll();
+      }
+    });
+  </script>
+</body>
+</html>
